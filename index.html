@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Python ABC</title>
+<meta name="theme-color" content="#0f172a" />
+<link rel="manifest" href="manifest.webmanifest" />
+<style>
+  :root{
+    --ink:#0f172a; --ink2:#475569; --line:#e2e8f0; --bg:#f8fafc; --card:#ffffff;
+    --brand:#1d4ed8; --brand-soft:#eff6ff; --ok:#15803d; --ok-soft:#f0fdf4;
+    --warn:#b45309; --warn-soft:#fffbeb; --bad:#b91c1c; --bad-soft:#fef2f2;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 96px}
+  header.top{
+    position:sticky;top:0;z-index:10;background:rgba(248,250,252,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  }
+  .top-in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  .logo{font-weight:800;font-size:17px;letter-spacing:-.01em}
+  .logo span{color:var(--brand)}
+  .grow{flex:1}
+  .pbar{height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;min-width:90px;flex:0 0 110px}
+  .pbar i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .3s}
+  .pct{font-size:12px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+  button{font:inherit;cursor:pointer}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    padding:11px 16px;border-radius:12px;font-weight:700;font-size:15px;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  h1{font-size:26px;line-height:1.2;letter-spacing:-.02em;margin:22px 0 6px}
+  h2{font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:26px 0 8px}
+  h3{font-size:15px;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2)}
+  p{margin:0 0 12px}
+  .lead{color:var(--ink2);font-size:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+  .lesson-row{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px;margin-bottom:10px;
+  }
+  .lesson-row.done{border-color:#bbf7d0;background:var(--ok-soft)}
+  .lesson-row.locked{opacity:.55}
+  .num{
+    flex:0 0 38px;height:38px;border-radius:11px;background:var(--brand-soft);
+    color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:15px;
+  }
+  .lesson-row.done .num{background:#dcfce7;color:var(--ok)}
+  .lesson-row .t{font-weight:700;font-size:15.5px}
+  .lesson-row .s{font-size:13px;color:var(--ink2)}
+  .check{margin-left:auto;font-size:18px}
+  .step{
+    display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);
+    font-size:15px;
+  }
+  .step:last-child{border-bottom:0}
+  .step b{color:var(--brand);flex:0 0 22px}
+  pre{
+    background:#0f172a;color:#e2e8f0;border-radius:12px;padding:14px;
+    overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.65;margin:12px 0;
+  }
+  pre .k{color:#93c5fd}
+  pre .s{color:#86efac}
+  code.inline{font-family:var(--mono);font-size:.92em;background:#eef2f7;padding:1px 6px;border-radius:6px}
+  .out{
+    background:#0b1220;color:#a7f3d0;border-radius:12px;padding:12px 14px;
+    font-family:var(--mono);font-size:13.5px;white-space:pre-wrap;margin:10px 0;
+  }
+  .mistake{
+    background:var(--warn-soft);border:1px solid #fde68a;border-radius:12px;
+    padding:12px 14px;margin:10px 0;font-size:14.5px;
+  }
+  .mistake strong{color:var(--warn)}
+  .ex{display:flex;gap:10px;padding:8px 0;font-size:15px}
+  .ex i{flex:0 0 20px;color:var(--brand);font-style:normal;font-weight:800}
+  .q{margin:16px 0}
+  .q p{font-weight:700;margin-bottom:8px}
+  .opt{
+    display:block;width:100%;text-align:left;background:var(--card);
+    border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:8px;font-size:15px;
+  }
+  .opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+  .opt.right{border-color:#86efac;background:var(--ok-soft)}
+  .opt.wrong{border-color:#fca5a5;background:var(--bad-soft)}
+  .note{font-size:13.5px;color:var(--ink2)}
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+    background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;
+    font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;
+  }
+  .toast.on{opacity:1}
+  .back{background:none;border:0;color:var(--brand);font-weight:700;padding:8px 0;font-size:15px}
+  svg.diagram{width:100%;height:auto;display:block;margin:6px 0}
+  .pill{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;letter-spacing:.04em}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  @media (prefers-color-scheme: dark){
+    :root{--ink:#e2e8f0;--ink2:#94a3b8;--line:#1e293b;--bg:#0b1220;--card:#111c31;--brand-soft:#16233d}
+    header.top{background:rgba(11,18,32,.92)}
+    .pbar{background:#1e293b}
+    .lesson-row.done{background:#0f2417;border-color:#14532d}
+    .opt.sel{background:#16233d}
+    code.inline{background:#1e293b}
+    .mistake{background:#2a1f0a;border-color:#78350f}
+    .out{background:#020617}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="logo">Python <span>ABC</span></div>
+    <div class="grow"></div>
+    <div class="pbar"><i id="pbar"></i></div>
+    <div class="pct" id="pct">0%</div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { LESSONS } from './lessons.js';
+
+/* ---------- progress ---------- */
+const KEY = 'pythonabc.progress.v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch { return {} } };
+const save = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)) } catch {} };
+let progress = load();
+
+const isDone = (id) => !!progress[id]?.done;
+const unlocked = (i) => i === 0 || isDone(LESSONS[i - 1].id);
+const doneCount = () => LESSONS.filter((l) => isDone(l.id)).length;
+
+function paintProgress() {
+  const p = Math.round((doneCount() / LESSONS.length) * 100);
+  document.getElementById('pbar').style.width = p + '%';
+  document.getElementById('pct').textContent = p + '%';
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+/* ---------- diagrams ---------- */
+function diagram(kind) {
+  const S = (inner) => `<svg class="diagram" viewBox="0 0 640 200" role="img">${inner}</svg>`;
+  const box = (x, y, w, h, label, fill = '#eff6ff', stroke = '#93c5fd') =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+     <text x="${x + w / 2}" y="${y + h / 2 + 6}" text-anchor="middle" font-family="Inter,sans-serif" font-size="17" font-weight="700" fill="#1e293b">${label}</text>`;
+  const arrow = (x1, y1, x2, y2) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#a)"/>`;
+
+  const defs = `<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker></defs>`;
+
+  switch (kind) {
+    case 'flow':
+      return S(defs + box(20, 66, 150, 68, 'Input') + arrow(178, 100, 238, 100) + box(246, 66, 150, 68, 'Kaam') + arrow(404, 100, 464, 100) + box(472, 66, 148, 68, 'Output', '#f0fdf4', '#86efac'));
+    case 'box':
+      return S(defs + `<rect x="180" y="46" width="280" height="112" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="2.5"/>
+        <text x="320" y="82" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" font-weight="700" fill="#1d4ed8">umar</text>
+        <line x1="210" y1="96" x2="430" y2="96" stroke="#93c5fd" stroke-width="2"/>
+        <text x="320" y="132" text-anchor="middle" font-family="ui-monospace,monospace" font-size="26" font-weight="800" fill="#1e293b">12</text>`);
+    case 'math':
+      return S(defs + box(20, 30, 130, 56, '+', '#f0fdf4', '#86efac') + box(20, 100, 130, 56, '−') + box(180, 30, 130, 56, '×') + box(180, 100, 130, 56, '÷') + box(360, 66, 250, 68, 'Jawab', '#eff6ff', '#93c5fd'));
+    case 'join':
+      return S(defs + box(20, 30, 190, 56, '"Mera naam"') + box(20, 110, 190, 56, '"Ali"') + arrow(216, 138, 268, 106) + box(276, 66, 200, 68, '"Mera naam Ali"', '#f0fdf4', '#86efac') + `<text x="420" y="180" font-family="Inter,sans-serif" font-size="14" fill="#64748b">beech ki khali jagah " "</text>`);
+    case 'ask':
+      return S(defs + box(20, 66, 170, 68, 'input()') + arrow(196, 100, 260, 100) + box(268, 66, 170, 68, 'Aap likhein') + arrow(444, 100, 500, 100) + box(500, 66, 120, 68, 'Variable', '#f0fdf4', '#86efac'));
+    case 'convert':
+      return S(defs + box(20, 66, 170, 68, '"12" text', '#fffbeb', '#fde68a') + arrow(196, 100, 262, 100) + box(270, 66, 130, 68, 'int()') + arrow(406, 100, 472, 100) + box(480, 66, 140, 68, '12 number', '#f0fdf4', '#86efac'));
+    case 'error':
+      return S(defs + `<rect x="40" y="34" width="560" height="132" rx="14" fill="#fef2f2" stroke="#fca5a5" stroke-width="2.5"/>
+        <text x="64" y="74" font-family="ui-monospace,monospace" font-size="17" font-weight="800" fill="#b91c1c">SyntaxError</text>
+        <text x="64" y="106" font-family="ui-monospace,monospace" font-size="14" fill="#7f1d1d">'(' was never closed</text>
+        <text x="64" y="140" font-family="Inter,sans-serif" font-size="14" fill="#991b1b">Bracket band karna baqi hai</text>`);
+    case 'if':
+      return S(defs + `<path d="M320 26 L470 100 L320 174 L170 100 Z" fill="#fffbeb" stroke="#fbbf24" stroke-width="2.5"/>
+        <text x="320" y="106" text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="800" fill="#92400e">shart?</text>
+        ${arrow(470, 100, 560, 100)}<text x="500" y="88" font-family="Inter,sans-serif" font-size="13" fill="#15803d" font-weight="700">sach</text>
+        <text x="580" y="106" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" fill="#1e293b">kaam</text>`);
+    case 'ifelse':
+      return S(defs + `<path d="M300 26 L430 100 L300 174 L170 100 Z" fill="#fffbeb" stroke="#fbbf24" stroke-width="2.5"/>
+        <text x="300" y="106" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" font-weight="800" fill="#92400e">shart?</text>
+        ${arrow(430, 82, 512, 52)}<text x="440" y="40" font-family="Inter,sans-serif" font-size="13" fill="#15803d" font-weight="700">sach</text>
+        ${arrow(430, 118, 512, 148)}<text x="440" y="176" font-family="Inter,sans-serif" font-size="13" fill="#b91c1c" font-weight="700">jhoot</text>
+        <text x="520" y="58" font-family="Inter,sans-serif" font-size="14" fill="#1e293b">if wala kaam</text>
+        <text x="520" y="154" font-family="Inter,sans-serif" font-size="14" fill="#1e293b">else wala kaam</text>`);
+    case 'project':
+      return S(defs + box(14, 70, 112, 60, 'input') + arrow(130, 100, 168, 100) + box(176, 70, 96, 60, 'int()') + arrow(276, 100, 314, 100) + box(322, 70, 96, 60, 'minus') + arrow(422, 100, 460, 100) + box(468, 70, 90, 60, 'if') + arrow(562, 100, 596, 100) + `<text x="626" y="106" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">out</text>`);
+    default:
+      return '';
+  }
+}
+
+/* ---------- code highlighting (very small, safe) ---------- */
+function highlight(src) {
+  const esc = src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return esc
+    .replace(/(#[^\n]*)/g, '<span class="s">$1</span>')
+    .replace(/(&quot;|")([^"\n]*)\1/g, '<span class="s">"$2"</span>')
+    .replace(/\b(print|input|int|float|str|if|else|elif|while|for|in|def|return|True|False|None)\b/g, '<span class="k">$1</span>');
+}
+
+/* ---------- python runner ---------- */
+let pyodide = null;
+let pyLoading = null;
+async function getPy() {
+  if (pyodide) return pyodide;
+  if (!pyLoading) {
+    pyLoading = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js';
+      s.onload = async () => {
+        try { pyodide = await window.loadPyodide({ stdout: () => {} }); resolve(pyodide) }
+        catch (e) { reject(e) }
+      };
+      s.onerror = () => reject(new Error('offline'));
+      document.head.appendChild(s);
+    });
+  }
+  return pyLoading;
+}
+
+async function runPython(code, outEl, expected) {
+  outEl.textContent = 'Chal raha hai...';
+  try {
+    const py = await getPy();
+    let buf = '';
+    py.setStdout({ batched: (s) => { buf += s + '\n' } });
+    await py.runPythonAsync(code);
+    outEl.textContent = buf || '(koi output nahi aaya)';
+  } catch (e) {
+    const msg = String(e.message || e);
+    if (msg.includes('offline') || msg.includes('Failed to fetch') || msg.includes('import')) {
+      outEl.textContent = 'Internet nahi mila, is liye asli Python nahi chal saka.\nMumkin jawab:\n' + (expected || '');
+      return;
+    }
+    outEl.textContent = 'Ghalti: ' + msg;
+  }
+}
+
+/* ---------- screens ---------- */
+const app = document.getElementById('app');
+
+function home() {
+  app.innerHTML = `
+    <h1>Python seekhein, ABC se shuru</h1>
+    <p class="lead">Har lesson aik hi cheez sikhata hai. Kahani, diagram, code, phir 3 sawal. Teen sawal sahi hue to agla lesson khulega.</p>
+    <div class="card">
+      <strong>Level 1: Shuruaat</strong>
+      <div class="note">${LESSONS.length} lessons. Har lesson 5 se 8 minute.</div>
+    </div>
+    <div id="list"></div>
+  `;
+  const list = document.getElementById('list');
+  LESSONS.forEach((l, i) => {
+    const done = isDone(l.id), open = unlocked(i);
+    const b = document.createElement('button');
+    b.className = 'lesson-row' + (done ? ' done' : '') + (open ? '' : ' locked');
+    b.innerHTML = `
+      <div class="num">${done ? '✓' : l.n}</div>
+      <div>
+        <div class="t">${l.title}</div>
+        <div class="s">${l.sub}</div>
+      </div>
+      <div class="check">${open ? '›' : '🔒'}</div>`;
+    b.onclick = () => open ? lesson(i) : toast('Pehle pichla lesson poora karein');
+    list.appendChild(b);
+  });
+  paintProgress();
+}
+
+function lesson(i) {
+  const l = LESSONS[i];
+  const quizState = new Array(l.quiz.length).fill(null);
+  app.innerHTML = `
+    <button class="back" id="back">‹ Wapas</button>
+    <div class="pill">Lesson ${l.n}</div>
+    <h1>${l.title}</h1>
+    <p class="lead">${l.sub}</p>
+
+    <div class="card">
+      <h3>Kahani</h3>
+      <p>${l.story}</p>
+    </div>
+
+    <div class="card">
+      <h3>Kaise hota hai</h3>
+      ${l.steps.map((s, k) => `<div class="step"><b>${k + 1}</b><div>${s}</div></div>`).join('')}
+      ${diagram(l.diagram)}
+    </div>
+
+    <h2>Code</h2>
+    <pre><code>${highlight(l.code)}</code></pre>
+    <div class="row">
+      <button class="btn primary" id="run">Chala kar dekhein</button>
+      <button class="btn ghost" id="expect">Mumkin jawab dekhein</button>
+    </div>
+    <div class="out" id="out">Yahan jawab aayega.</div>
+    <p class="note">${l.explain}</p>
+
+    <div class="mistake">
+      <strong>Yeh ghalti sab karte hain:</strong>
+      <div>${l.mistakes.map((m) => '• ' + m).join('<br>')}</div>
+    </div>
+
+    <h2>Ab aap ki baari</h2>
+    <div class="card">
+      ${l.exercises.map((e, k) => `<div class="ex"><i>${k + 1}</i><div>${e}</div></div>`).join('')}
+      <div class="row"><button class="btn" id="play">Khud code likhein</button></div>
+    </div>
+
+    <h2>3 sawal</h2>
+    <p class="note">Teeno sahi hue to agla lesson khulega.</p>
+    <div id="quiz"></div>
+    <div class="row">
+      <button class="btn primary" id="finish" disabled>Lesson mukammal karein</button>
+    </div>
+  `;
+
+  document.getElementById('back').onclick = home;
+  const out = document.getElementById('out');
+  document.getElementById('run').onclick = () => runPython(l.code, out, l.output);
+  document.getElementById('expect').onclick = () => { out.textContent = l.output };
+  document.getElementById('play').onclick = () => playground(l.code);
+
+  const quiz = document.getElementById('quiz');
+  l.quiz.forEach((q, qi) => {
+    const box = document.createElement('div');
+    box.className = 'q';
+    box.innerHTML = `<p>${qi + 1}. ${q.q}</p>`;
+    q.options.forEach((o, oi) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = o;
+      b.onclick = () => {
+        quizState[qi] = oi;
+        [...box.querySelectorAll('.opt')].forEach((x) => x.classList.remove('sel', 'right', 'wrong'));
+        b.classList.add(oi === q.answer ? 'right' : 'wrong');
+        if (oi !== q.answer) {
+          box.querySelectorAll('.opt')[q.answer].classList.add('right');
+          toast('Dobara socho, sahi jawab hara hai');
+        }
+        const allRight = quizState.every((v, k) => v === l.quiz[k].answer);
+        document.getElementById('finish').disabled = !allRight;
+      };
+      box.appendChild(b);
+    });
+    quiz.appendChild(box);
+  });
+
+  document.getElementById('finish').onclick = () => {
+    progress[l.id] = { done: true, at: Date.now() };
+    save(progress);
+    paintProgress();
+    toast('Shabash! Lesson mukammal');
+    if (i + 1 < LESSONS.length) lesson(i + 1); else home();
+  };
+}
+
+function playground(seed) {
+  app.innerHTML = `
+    <button class="back" id="back">‹ Wapas</button>
+    <h1>Apna code likhein</h1>
+    <p class="note">Yahan jo likhein ge woh asli Python mein chalega. Internet ho to.</p>
+    <textarea id="src" spellcheck="false" style="width:100%;min-height:180px;font-family:var(--mono);font-size:14px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)">${seed.replace(/</g, '&lt;')}</textarea>
+    <div class="row"><button class="btn primary" id="run">Chalao</button></div>
+    <div class="out" id="out">Jawab yahan aayega.</div>
+  `;
+  document.getElementById('back').onclick = home;
+  document.getElementById('run').onclick = () =>
+    runPython(document.getElementById('src').value, document.getElementById('out'), '');
+}
+
+home();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
