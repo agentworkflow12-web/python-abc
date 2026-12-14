@@ -1,10 +1,5 @@
 appId: online.pythonabc.app
 productName: Python ABC
-copyright: Python ABC
-
-directories:
-  output: release
-  buildResources: electron
 
 files:
   - electron/**
