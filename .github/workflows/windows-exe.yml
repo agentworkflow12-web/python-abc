@@ -28,7 +28,7 @@ jobs:
           npm pkg set description="Python ABC course app"
           npm pkg set author="Python ABC"
           npm pkg set main="electron/main.js"
-          npm install --no-audit --no-fund electron@31 electron-builder@24
+          npm install --no-audit --no-fund --save-dev electron@31 electron-builder@24
 
       - name: Build portable exe
         run: npx electron-builder --win portable --x64
