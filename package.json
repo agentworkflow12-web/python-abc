@@ -1,0 +1,31 @@
+{
+  "name": "python-abc",
+  "version": "1.0.0",
+  "description": "Python ABC: Python seekhein ABC se, Roman Urdu mein, asli code ke saath.",
+  "author": "Python ABC",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "single": "node build-single.mjs",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "online.pythonabc.app",
+    "productName": "Python ABC",
+    "files": [
+      "electron/**",
+      "docs/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "artifactName": "PythonABC-portable.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "24.13.3"
+  }
+}

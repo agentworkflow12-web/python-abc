@@ -6,7 +6,7 @@ on:
     paths:
       - 'docs/**'
       - 'electron/**'
-      - 'electron-builder.yml'
+      - 'package.json'
       - '.github/workflows/windows-exe.yml'
   workflow_dispatch:
 
@@ -20,18 +20,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Prepare package.json
-        run: |
-          npm init -y
-          npm pkg set name="python-abc"
-          npm pkg set version="1.0.0"
-          npm pkg set description="Python ABC course app"
-          npm pkg set author="Python ABC"
-          npm pkg set main="electron/main.js"
-          npm install --no-audit --no-fund --save-dev electron@31 electron-builder@24
+      - name: Install toolchain
+        run: npm install --no-audit --no-fund
 
       - name: Build portable exe
-        run: npx electron-builder --win portable --x64
+        run: npm run dist
 
       - name: Upload EXE
         uses: actions/upload-artifact@v4
